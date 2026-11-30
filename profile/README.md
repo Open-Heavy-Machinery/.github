@@ -22,7 +22,7 @@
 
 I wanted to practise writing firmware for critical infrastructure the way it is really written: an STM32G431KB as the engine ECU of a Liebherr D936 and of a Mitsui MAN B&W 9S50ME, using every peripheral I wanted, against engines that answer back. Neither engine fits in an 8 m² apartment in Tokyo.
 
-So I wrote the engine instead. [open-crank](https://github.com/Open-Heavy-Machinery/open-crank) is a heavy-duty diesel that speaks J1939, with an engine ECU that has opinions and a plant that never cheats. Writing it meant writing everything around it as well:
+So I designed the engine instead. [open-crank](https://github.com/Open-Heavy-Machinery/open-crank) is a heavy-duty diesel that speaks J1939, with an engine ECU that has opinions and a plant that never cheats. Writing it meant writing everything around it as well:
 
 - a clock that never reads the wall;
 - scenarios as data;
