@@ -85,6 +85,10 @@ Pre-alpha, and the right moment to shape it. A well-argued issue is worth more t
 - **Bring a controller.** Point your own firmware at the simulated engine and tell us what broke.
 - **Name the next machine.** Cranes, robots, trains, gensets: open an issue on [open-tick](https://github.com/Open-Heavy-Machinery/open-tick/issues) with the machine you would practise on and the signals its controller sees.
 
+## About AI usage
+
+AI-assisted implementation and human-verified architecture. System architecture, safety requirements, physical HIL bench setup, and acceptance criteria are human-authored; code generation tools are used to accelerate boilerplate and implementation under automated CI verification.
+
 ## Safety
 
 These are tools for practice, development and regression testing. They are not certified, and they are never to be connected to real machinery.
