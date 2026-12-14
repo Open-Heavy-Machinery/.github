@@ -1,0 +1,23 @@
+name: A proposal
+description: An idea, a missing feature, a machine to add, or a number to correct.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you cannot do today, or what is wrong, and who it affects.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What you propose. For a parameter or a byte layout, cite where your figure comes from.
+    validations:
+      required: true
+  - type: textarea
+    id: touches
+    attributes:
+      label: What it touches
+      description: The repositories, files, messages or documents it would change, if you know them, and anything it could break.
