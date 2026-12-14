@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: The wiki
+    url: https://open-heavy-machinery.github.io/open-wiki/
+    about: How the projects fit together, why they are the way they are, and what broke on the way.
+  - name: The demos
+    url: https://open-heavy-machinery.github.io/open-wiki/demos/
+    about: Each demo step by step, with what you will see; check yours against it before reporting.

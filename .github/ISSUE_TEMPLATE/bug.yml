@@ -1,0 +1,41 @@
+name: Something broke
+description: A failure, a wrong result or a step in the documentation that does not work.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting it. Tools for practice only: never connected to real machinery.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: The release tag (e.g. `v1.3.0`) or the full commit SHA, of this repository and of any sibling involved (open-tick, open-crank, open-crane, open-rig).
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: The exact commands, from a clean clone if you can, and your machine (OS, compiler or Python version, board and adapter if any).
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: seen
+    attributes:
+      label: What you saw
+      description: The output, copied rather than retyped.
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: The run's files
+      description: If the run wrote them, attach the trace, the frame log or the verdicts (drag the files here; compress large ones). They are what open-rig draws.
