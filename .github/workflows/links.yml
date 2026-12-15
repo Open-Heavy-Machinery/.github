@@ -1,0 +1,27 @@
+name: links
+
+# Every link of the profile and of this repository's pages that stays inside the
+# organisation resolves: the file, the directory, the tag, the page and the anchor
+# (tools/check_links.py). Daily as well: a link to another repository's main breaks
+# when that repository moves a file or a heading, not when this one changes (F-173).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    name: links resolve (profile and pages)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: check_links.py's own tests (no network)
+        run: python3 tools/test_check_links.py
+      - name: Every link of every page
+        run: python3 tools/check_links.py --self .github=. $(git ls-files '*.md')
