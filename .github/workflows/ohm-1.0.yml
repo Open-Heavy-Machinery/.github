@@ -1,0 +1,132 @@
+name: ohm-1.0
+
+# OHM 1.0 (releases/ohm-1.0.md): the four projects at the commits of
+# releases/ohm-1.0.json, run together. Weekly as well: the pins do not move, but
+# the runners, the kernel's vcan and the downloads do.
+on:
+  pull_request:
+    paths: ["releases/**", "tools/check_manifest.py", ".github/workflows/ohm-1.0.yml"]
+  push:
+    branches: [main]
+    paths: ["releases/**", "tools/check_manifest.py", ".github/workflows/ohm-1.0.yml"]
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pins:
+    name: the pins agree (page, JSON, submodule, copies)
+    runs-on: ubuntu-24.04
+    outputs:
+      crank: ${{ steps.pins.outputs['open-crank'] }}
+      tick: ${{ steps.pins.outputs['open-tick'] }}
+      crane: ${{ steps.pins.outputs['open-crane'] }}
+      rig: ${{ steps.pins.outputs['open-rig'] }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The page and the JSON name the same versions
+        run: python3 tools/check_manifest.py releases/ohm-1.0.md releases/ohm-1.0.json
+      - id: pins
+        name: The commits
+        run: python3 -c 'import json; [print(c["repo"] + "=" + c["commit"]) for c in json.load(open("releases/ohm-1.0.json"))["components"]]' | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with: {repository: Open-Heavy-Machinery/open-crank, ref: "${{ steps.pins.outputs['open-crank'] }}", path: open-crank, fetch-depth: 0}
+      - uses: actions/checkout@v4
+        with: {repository: Open-Heavy-Machinery/open-tick, ref: "${{ steps.pins.outputs['open-tick'] }}", path: open-tick, fetch-depth: 0}
+      - uses: actions/checkout@v4
+        with: {repository: Open-Heavy-Machinery/open-crane, ref: "${{ steps.pins.outputs['open-crane'] }}", path: open-crane}
+      - name: open-crank's open-tick submodule is open-tick's pin
+        run: |
+          sub=$(git -C open-crank ls-tree HEAD external/open-tick | awk '{print $3}')
+          [ "$sub" = "${{ steps.pins.outputs['open-tick'] }}" ] || { echo "FAIL: open-crank pins open-tick $sub"; exit 1; }
+          echo "ok: open-tick $sub"
+      - name: open-crane's copies match open-tick's and open-crank's files (tools/vendor.py --check)
+        run: python3 -I open-crane/tools/vendor.py --check open-tick open-crank
+
+  vcan:
+    name: open-crank's demo on vcan0, every criterion passed
+    needs: pins
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {repository: Open-Heavy-Machinery/open-crank, ref: "${{ needs.pins.outputs.crank }}", submodules: true}
+      - name: Build (the profile compiler's Python first)
+        run: |
+          external/open-tick/tools/profile/install.sh
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j --target open-crank-accept open-crank-mc
+      - name: vcan0
+        run: |
+          sudo modprobe vcan || { sudo apt-get update -q; sudo apt-get install -y -q "linux-modules-extra-$(uname -r)"; sudo modprobe vcan; }
+          sudo ip link add dev vcan0 type vcan && sudo ip link set up vcan0
+      - name: The reference controller against hoist_step, on the bus
+        run: |
+          mkdir -p run
+          ./build/open-crank-mc vcan0 > run/mc.log 2>&1 &
+          mc=$!
+          sleep 0.3
+          ./build/open-crank-accept vcan0 scenarios/hoist_step.csv \
+            --trace run/hoist_step.csv --verdicts run/hoist_step.verdicts.csv --frames run/hoist_step.frames.csv | tee run/accept.out
+          kill "$mc" || true
+          grep -E 'PASS \(([0-9]+) of \1 criteria\)' run/accept.out
+          cp viewer.json open-crank.dbc run/
+      - uses: actions/upload-artifact@v4
+        with: {name: hoist-on-vcan, path: run/}
+
+  crane-mj:
+    name: the crane in MuJoCo (open-crank's crane_mj scenarios with open-crane's peer)
+    needs: pins
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {repository: Open-Heavy-Machinery/open-crank, ref: "${{ needs.pins.outputs.crank }}", submodules: true}
+      - uses: actions/checkout@v4
+        with: {repository: Open-Heavy-Machinery/open-crane, ref: "${{ needs.pins.outputs.crane }}", path: open-crane}
+      - name: The two Pythons, then the build with the peer
+        run: |
+          external/open-tick/tools/profile/install.sh
+          PY=$(open-crane/tools/install.sh)
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DOC_CRANE_MJ_PEER="$PY $PWD/open-crane/ohm_cosim.py --state-port 0"
+          cmake --build build -j
+      - name: crane_mj's scenarios
+        run: ctest --test-dir build -L crane_mj --output-on-failure -j "$(nproc)"
+
+  open-rig:
+    name: open-rig opens the demo's files
+    needs: [pins, vcan]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {repository: Open-Heavy-Machinery/open-rig, ref: "${{ needs.pins.outputs.rig }}"}
+      - uses: actions/download-artifact@v4
+        with: {name: hoist-on-vcan, path: run}
+      - name: The trace, the verdicts, the frame log and the DBC, in headless Chrome
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &
+          sleep 1
+          dom=$(google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 --dump-dom \
+            "http://127.0.0.1:8765/index.html?a=run/hoist_step.csv&layout=run/viewer.json&verdicts=run/hoist_step.verdicts.csv&frames=run/hoist_step.frames.csv&dbc=run/open-crank.dbc" 2>/dev/null)
+          echo "$dom" | grep -q 'class="message error"' && { echo "FAIL: the page shows an error"; exit 1; }
+          echo "$dom" | grep -o 'hoist_step.csv · [0-9]* rows · [0-9]* columns' || { echo "FAIL: the trace"; exit 1; }
+          echo "$dom" | grep -o 'hoist_step.verdicts.csv · [0-9]* criteria · all PASS' || { echo "FAIL: the verdicts"; exit 1; }
+          echo "$dom" | grep -o 'hoist_step.frames.csv · [0-9]* frames · bus_clock=kernel' || { echo "FAIL: the frame log"; exit 1; }
+          echo "$dom" | grep -o 'open-crank.dbc · [0-9]* messages · J1939' || { echo "FAIL: the DBC"; exit 1; }
+
+  try:
+    name: tools/try.sh from an empty cache
+    needs: pins
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {repository: Open-Heavy-Machinery/open-crane, ref: "${{ needs.pins.outputs.crane }}"}
+      - name: vcan0, as tools/try.sh prints it
+        run: |
+          sudo modprobe vcan || { sudo apt-get update -q; sudo apt-get install -y -q "linux-modules-extra-$(uname -r)"; sudo modprobe vcan; }
+          sudo ip link add dev vcan0 type vcan && sudo ip link set up vcan0
+      - name: tests/try_check.sh
+        env:
+          XDG_CACHE_HOME: ${{ runner.temp }}/empty-cache
+        run: tests/try_check.sh vcan0
