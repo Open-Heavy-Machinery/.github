@@ -42,7 +42,7 @@ class CheckLinks(unittest.TestCase):
         root = pathlib.Path(cls.tmp.name)
         repo(root, "open-crank", {
             "README.md": "# open-crank\n\n## Run the demo on a real board\n\n## Run the demo on a real board\n\n```\n## not a heading\n```\n",
-            "docs/guide.md": "# The guide\n\n## Level 2: your firmware as the engine ECU\n\n<a id=\"pins\"></a>\n",
+            "docs/guide.md": "# The guide\n\n## Level 2: your firmware as the engine ECU\n\n<a id=\"pins\"></a>\n\n### 4.6 Runtime (`sim/runtime`)\n",
             "src/a.c": "int a;\n",
         }, tag="v1.0.0")
         repo(root, "open-wiki", {"README.md": "# Wiki\n", "demos/README.md": "# Demos\n\n## 4. The controller on a real board\n"})
@@ -87,6 +87,9 @@ class CheckLinks(unittest.TestCase):
         self.assertResolves(f"{GH}/open-crank/blob/main/docs/guide.md#pins")
         self.assertResolves(f"{GH}/open-crank/blob/main/README.md#run-the-demo-on-a-real-board-1")
         self.assertBroken(f"{GH}/open-crank/blob/main/README.md#not-a-heading", "no anchor '#not-a-heading'")
+        # a heading with inline code keeps the code's text in its anchor, as on GitHub
+        self.assertResolves(f"{GH}/open-crank/blob/main/docs/guide.md#46-runtime-simruntime")
+        self.assertBroken(f"{GH}/open-crank/blob/main/docs/guide.md#46-runtime-", "no anchor '#46-runtime-'")
 
     def test_anchor_on_a_repository_is_its_readme(self):
         # F-173: the profile linked open-crank#<section> after the section had moved
