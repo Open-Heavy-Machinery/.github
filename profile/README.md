@@ -17,7 +17,7 @@
   <a href="https://github.com/Open-Heavy-Machinery/open-crank">open-crank</a> ·
   <a href="https://github.com/Open-Heavy-Machinery/open-rig">open-rig</a> ·
   <a href="https://github.com/Open-Heavy-Machinery/open-crane">open-crane</a> ·
-  Apache-2.0 · <a href="https://github.com/Open-Heavy-Machinery/.github/blob/main/releases/ohm-1.0.md">OHM 1.0</a> <i>(planned)</i>
+  Apache-2.0 · <a href="https://github.com/Open-Heavy-Machinery/.github/blob/main/releases/ohm-1.0.md">OHM 1.0</a>
 </p>
 
 ---
@@ -87,7 +87,7 @@ flowchart BT
 
 ## Get involved
 
-Early, and the right moment to shape it. What is already stable and what still moves is in [OHM 1.0](https://github.com/Open-Heavy-Machinery/.github/blob/main/releases/ohm-1.0.md) *(planned)*, part by part. A well-argued issue is worth more than a pull request right now.
+Early, and the right moment to shape it. What is already stable and what still moves is in [OHM 1.0](https://github.com/Open-Heavy-Machinery/.github/blob/main/releases/ohm-1.0.md), part by part. A well-argued issue is worth more than a pull request right now.
 
 - **Source a parameter.** Do you have bench access to a D936-class or MAN B&W-class engine? Correct a number in open-crank's [parameters.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/main/docs/parameters.md) and cite where it comes from.
 - **Check a layout.** Own a copy of SAE J1939-71? Compare it with the [bus interface](https://github.com/Open-Heavy-Machinery/open-crank/blob/main/docs/bus-interface.md).
