@@ -1,0 +1,9 @@
+{
+  "release": "OHM 1.0",
+  "components": [
+    {"repo": "open-crank", "version": "v1.3.0", "commit": "cb9201fd55b322b8bde195e2216e8318df589ec9"},
+    {"repo": "open-tick",  "version": "v0.6.0", "commit": "ad3c88987e762bfc156091b61588c56ad14bf837"},
+    {"repo": "open-crane", "version": "v0.4.2", "commit": "cea3fca95338064582a13515083ba1d0407dfa64"},
+    {"repo": "open-rig",   "version": "v0.5",   "commit": "f140d05a71078ab45f4e3b37ff1827b5ebd6442d"}
+  ]
+}

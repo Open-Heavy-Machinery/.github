@@ -69,15 +69,16 @@ def slug(text):
     return "".join(ch if ch.isalnum() or ch in "-_" else "-" if ch == " " else "" for ch in text)
 
 
-def md_lines(text):
-    """Lines outside fenced code blocks, with inline code removed."""
+def md_lines(text, keep_code=False):
+    """Lines outside fenced code blocks, with inline code removed (links in code are
+    not links), or kept (a heading's anchor keeps its code's text, as on GitHub)."""
     in_fence = False
     for line in text.splitlines():
         if FENCE.match(line):
             in_fence = not in_fence
             continue
         if not in_fence:
-            yield re.sub(r"`[^`]*`", "", line)
+            yield line if keep_code else re.sub(r"`[^`]*`", "", line)
 
 
 def anchors_of(name, text):
@@ -85,7 +86,7 @@ def anchors_of(name, text):
     found = {m.group(2) for m in HTML_ID.finditer(text)}
     if name.endswith((".md", ".markdown")):
         seen = {}
-        for line in md_lines(text):
+        for line in md_lines(text, keep_code=True):
             m = HEADING.match(line)
             if m:
                 s = slug(m.group(2))
